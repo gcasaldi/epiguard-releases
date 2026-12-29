@@ -4,6 +4,16 @@
 
 EpiGuard è un diario personale gratuito e uno strumento di supporto quotidiano. EpiGuard is a free personal diary and daily support tool.
 
+## Ricerca scientifica / Scientific research
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25756245.svg)](https://doi.org/10.5281/zenodo.25756245)
+
+**From Cybersecurity Anomaly Detection to Privacy-Preserving Physiological Signal Research: EpiGuard–NeuroFusion** — Giulia Casaldi, version 0.1 (2026), Zenodo. [Read the preprint / Leggi il preprint](https://doi.org/10.5281/zenodo.25756245).
+
+Protocollo di ricerca non sottoposto a peer review; non dimostra efficacia clinica. / Research protocol, not peer reviewed; it does not establish clinical efficacy.
+
+La licenza CC BY 4.0 si applica al preprint, non al software proprietario. / The CC BY 4.0 license applies to the preprint, not the proprietary software.
+
 ## Disclaimer medico / Medical disclaimer
 
 Non è un dispositivo medico certificato, non diagnostica né prevede crisi epilettiche e non sostituisce cure, pareri medici o servizi di emergenza. Non utilizzarlo per decisioni terapeutiche o come unico sistema di allarme.
