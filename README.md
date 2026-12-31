@@ -42,3 +42,8 @@ Gratuito per uso personale. Il codice sorgente rimane proprietario e privato. Ne
 Free for personal use. Source code remains proprietary and private. No open-source license is granted. All rights reserved.
 
 Beta software: bugs and limitations are possible. Only verified signed APKs and matching checksums are intended for distribution here.
+
+
+## Proprietary license / Licenza proprietaria
+
+Copyright © 2026 Giulia Casaldi — All Rights Reserved / Tutti i diritti riservati. Official EpiGuard distributions are free for personal non-commercial use only. No unauthorized copying, modification, decompilation, redistribution or commercial use, subject to mandatory law and third-party licenses. See [LICENSE](LICENSE).
