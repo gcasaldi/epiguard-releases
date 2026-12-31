@@ -1,0 +1,43 @@
+name: EpiGuard Pages
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Verified private build run ID
+        required: true
+        type: string
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify private build
+        env:
+          GH_TOKEN: ${{ secrets.EPIGUARD_BUILD_READ_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -eu
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/gcasaldi/epi/actions/runs/$RUN_ID" --jq '.conclusion == "success" and .head_branch == "release/open-distribution-hardening" and .name == "Open distribution integrated"' | grep -x true
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.EPIGUARD_BUILD_READ_TOKEN }}
+          repository: gcasaldi/epi
+          run-id: ${{ inputs.run_id }}
+          name: epiguard-pages-candidate
+          path: dist
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
