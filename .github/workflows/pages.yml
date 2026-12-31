@@ -1,11 +1,11 @@
 name: EpiGuard Pages
 on:
   workflow_dispatch:
+  release:
+    types: [published, edited]
   push:
     branches: [main]
     paths: ['.github/workflows/pages.yml']
-  release:
-    types: [published]
 permissions:
   contents: read
   pages: write
@@ -20,43 +20,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Discover verified private build
-        id: build
+      - name: Download public verified web package
         env:
-          GH_TOKEN: ${{ secrets.EPIGUARD_BUILD_READ_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test -n "$GH_TOKEN" || { echo "::error::Missing build reader secret"; exit 1; }
-          endpoint="repos/gcasaldi/epi/actions/workflows/open-distribution-integrated.yml/runs"
-          if ! gh api --method GET "$endpoint" -f branch=release/open-distribution-hardening -f status=success -f per_page=20 > "$RUNNER_TEMP/runs.json"; then
-            echo "::error::Cannot list successful private builds. Existing token cannot access the workflow endpoint."
-            exit 1
-          fi
-          while read -r run; do
-            if gh api "repos/gcasaldi/epi/actions/runs/$run/artifacts" --jq '.artifacts[] | select(.name == "epiguard-pages-candidate" and .expired == false) | .id' | grep -q '[0-9]'; then
-              echo "run_id=$run" >> "$GITHUB_OUTPUT"
-              echo "Selected verified build $run"
-              exit 0
-            fi
-          done < <(jq -r '.workflow_runs[] | select(.conclusion == "success" and .head_branch == "release/open-distribution-hardening") | .id' "$RUNNER_TEMP/runs.json")
-          echo "::error::No successful build with unexpired Pages artifact"
-          exit 1
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ secrets.EPIGUARD_BUILD_READ_TOKEN }}
-          repository: gcasaldi/epi
-          run-id: ${{ steps.build.outputs.run_id }}
-          name: epiguard-pages-candidate
-          path: dist
+          gh release download v1.3.5-beta --repo "$GITHUB_REPOSITORY" --pattern EpiGuard-v1.3.5-beta-web.zip --dir "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          echo '6b59aba738d73e15c9596bc1642cace1a7620fd65545bfcbbe2a7c5f30043ba7  EpiGuard-v1.3.5-beta-web.zip' | sha256sum -c -
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          unzip -q EpiGuard-v1.3.5-beta-web.zip -d "$GITHUB_WORKSPACE/dist"
       - name: Verify static package
         run: |
           set -eu
-          test -s dist/index.html
-          test -s dist/404.html
-          test -s dist/care/index.html
-          test -s dist/manifest.json
-          test -s dist/LICENSE
-          test -z "$(find dist -name '*.map' -print -quit)"
+          for f in index.html 404.html care/index.html manifest.json LICENSE sw.js; do test -s "dist/$f"; done
+          test -z "$(find dist -name '*.map' -o -name '*.tsx' -o -name '*.ts')"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
