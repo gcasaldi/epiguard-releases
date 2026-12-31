@@ -2,10 +2,7 @@ name: EpiGuard Pages
 on:
   workflow_dispatch:
   release:
-    types: [published, edited]
-  push:
-    branches: [main]
-    paths: ['.github/workflows/pages.yml']
+    types: [published]
 permissions:
   contents: read
   pages: write
@@ -20,21 +17,34 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download public verified web package
+      - name: Download newest published web package
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release download v1.3.5-beta --repo "$GITHUB_REPOSITORY" --pattern EpiGuard-v1.3.5-beta-web.zip --dir "$RUNNER_TEMP"
+          tag=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false) | select(.tag_name | test("^v[0-9]+[.][0-9]+[.][0-9]+(-beta)?$")) | .tag_name' | sort -V | tail -1)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta)?$ ]]
+          zip="EpiGuard-$tag-web.zip"
           cd "$RUNNER_TEMP"
-          echo '6b59aba738d73e15c9596bc1642cace1a7620fd65545bfcbbe2a7c5f30043ba7  EpiGuard-v1.3.5-beta-web.zip' | sha256sum -c -
-          mkdir -p "$GITHUB_WORKSPACE/dist"
-          unzip -q EpiGuard-v1.3.5-beta-web.zip -d "$GITHUB_WORKSPACE/dist"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$zip" --pattern "$zip.sha256"
+          python - "$zip" <<'PY'
+          import hashlib, pathlib, sys, zipfile
+          name=sys.argv[1]
+          expected=pathlib.Path(name+'.sha256').read_text().split()
+          assert len(expected)==2 and expected[1]==name
+          assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()==expected[0]
+          with zipfile.ZipFile(name) as z:
+              for p in z.infolist():
+                  path=pathlib.PurePosixPath(p.filename)
+                  assert not path.is_absolute() and '..' not in path.parts and not '\\' in p.filename
+                  assert path.suffix not in ('.map','.ts','.tsx')
+                  assert (p.external_attr >> 16) & 0o170000 != 0o120000
+              z.extractall(pathlib.Path(__import__('os').environ['GITHUB_WORKSPACE'])/'dist')
+          PY
       - name: Verify static package
         run: |
           set -eu
           for f in index.html 404.html care/index.html manifest.json LICENSE sw.js; do test -s "dist/$f"; done
-          test -z "$(find dist -name '*.map' -o -name '*.tsx' -o -name '*.ts')"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
