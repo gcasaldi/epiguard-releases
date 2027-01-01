@@ -45,7 +45,10 @@ jobs:
       - name: Verify static package
         run: |
           set -eu
-          for f in index.html 404.html care/index.html manifest.json LICENSE sw.js; do test -s "dist/$f"; done
+          for f in index.html 404.html care/index.html manifest.json LICENSE sw.js apple-touch-icon.png; do test -s "dist/$f"; done
+          python -c 'import struct; b=open("dist/apple-touch-icon.png","rb").read(); assert b[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",b[16:24])==(180,180)'
+          cmp dist/index.html dist/care/index.html
+          grep -F '/epiguard-releases/' dist/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
