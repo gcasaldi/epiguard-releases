@@ -46,4 +46,4 @@ Beta software: bugs and limitations are possible. Only verified signed APKs and 
 
 ## Proprietary license / Licenza proprietaria
 
-Copyright © 2026 Giulia Casaldi — All Rights Reserved / Tutti i diritti riservati. Official EpiGuard distributions are free for personal non-commercial use only. No unauthorized copying, modification, decompilation, redistribution or commercial use, subject to mandatory law and third-party licenses. See [LICENSE](LICENSE).
+Copyright © 2026-2027 Giulia Casaldi — GJ917 Research Lab — All Rights Reserved / Tutti i diritti riservati. Official EpiGuard distributions are free for personal non-commercial use only. No unauthorized copying, modification, decompilation, redistribution or commercial use, subject to mandatory law and third-party licenses. See [LICENSE](LICENSE).
